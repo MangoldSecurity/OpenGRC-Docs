@@ -7,6 +7,9 @@ Back up your database and `.env` file before you update. If you use Docker, see 
 
 **Using the update script is highly recommended!**
 
+!!! warning "Behind a cloud WAF or proxy?"
+    OpenGRC only accepts visitor IP addresses from proxies it trusts. By default, those are proxies on the same machine or a private network. If yours connects from a public address, add its address ranges to `TRUSTED_PROXIES` in `.env` before you update, for example `TRUSTED_PROXIES=private_ranges,203.0.113.0/24`. Otherwise all visitors appear to come from the proxy and share one rate limit.
+
 ### Automated Process (Linux Only)
 From the ***installation path***, simply run 
 ```shell

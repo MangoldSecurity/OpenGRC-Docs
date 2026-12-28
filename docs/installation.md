@@ -164,6 +164,7 @@ These also go in `.env`:
 | `APP_ENV` | `local` | Set to `production` once OpenGRC is served over HTTPS. Any value other than `local` makes OpenGRC generate `https://` links |
 | `APP_BIND` | `127.0.0.1` | The network interface to listen on |
 | `APP_PORT` | `8080` | The port to listen on |
+| `TRUSTED_PROXIES` | `private_ranges` | The proxies allowed to report a visitor's IP address, as a comma separated list of addresses and ranges. `private_ranges` covers proxies on the same machine or a private network |
 | `APP_DEBUG` | `false` | Shows detailed error screens. Leave it off, because they can expose secrets |
 
 Run `docker compose up -d` after changing them.
@@ -174,7 +175,8 @@ By default, only the machine running Docker can connect. The container serves pl
 
 1. Run a reverse proxy or web application firewall (WAF) that handles HTTPS on the same machine, and point it at `http://127.0.0.1:8080`.
 2. Set `APP_URL` to the `https://` address and `APP_ENV` to `production`.
-3. Keep OpenGRC on an internal network, or behind a VPN or zero-trust access. We don't recommend hosting it on the open internet.
+3. If the proxy or WAF connects from a public address, as cloud WAFs do, add its address ranges to `TRUSTED_PROXIES`, for example `TRUSTED_PROXIES=private_ranges,203.0.113.0/24`. Without this, every visitor appears to come from the proxy.
+4. Keep OpenGRC on an internal network, or behind a VPN or zero-trust access. We don't recommend hosting it on the open internet.
 
 If the proxy runs on a different machine, set `APP_BIND` to an address the proxy can reach, and use a firewall to allow connections from the proxy only.
 

@@ -1,7 +1,9 @@
 
 # Updating OpenGRC
 
-Updating OpenGRC can be done manaully or using the update script (Linux only). The update process described below will update and configure all changes that have been pushed into production for OpenGRC. It will also update all dependencies, regardless of chanes to the codebase, allowing you to keep up with security patches.
+Updating OpenGRC can be done manually or using the update script (Linux only). The update process described below will update and configure all changes that have been pushed into production for OpenGRC. It also installs the dependency versions that ship with each update, which include security patches, so update often.
+
+Back up your database and `.env` file before you update. If you use Docker, see [Updating a Docker installation](#updating-a-docker-installation) instead.
 
 **Using the update script is highly recommended!**
 
@@ -11,19 +13,19 @@ From the ***installation path***, simply run
 ./update.sh
 ``` 
 
-For details on exactly what this does, refer to the Manual Pricess below.
+The script runs `git stash` first, so local changes to OpenGRC's own files are set aside and not restored. For details on exactly what this does, refer to the Manual Process below.
 
 ### Manual Process
-In cases where automated update is not desired or possible, the following can be performed from the ***installation path***. Note that this is the same process the updater script performs
+In cases where automated update is not desired or possible, the following can be performed from the ***installation path***. The updater script performs the same steps, except for setting permissions
 
 1. Pull the latest code updates
 ```shell
 git pull
 ```
 
-2. Update all PHP dependencies
+2. Install the PHP dependencies
 ```shell
-composer update
+composer install
 ```
 
 3. Update the database
@@ -33,6 +35,7 @@ php artisan migrate
 
 4. Build all the front-end dependencies
 ```shell
+npm install
 npm run build
 ```
 
@@ -45,3 +48,61 @@ npm run build
 ```shell
 php artisan cache:clear
 ```
+
+## Updating a Docker Installation
+
+Back up your database, uploads and `.env` file, then run these from the OpenGRC folder:
+
+```shell
+git pull
+docker compose up -d --build
+```
+
+The container updates the database when it starts.
+
+### Moving from an Older docker-compose.yml
+
+Older versions of `docker-compose.yml` had fixed passwords, turned debug mode on and did not keep uploaded files in a volume. If your `docker-compose.yml` contains `ADMIN_PASSWORD: admin123`, follow these steps once.
+
+!!! warning "Copy your uploads before you pull"
+    Uploaded evidence and documents are inside the old container. They are deleted when the container is replaced.
+
+1. Copy your uploads out of the running container:
+```shell
+docker compose cp app:/var/www/html/storage/app ./opengrc-uploads
+```
+
+2. Pull the latest code:
+```shell
+git pull
+```
+
+3. Add the settings from `.env.compose.example` to your existing `.env`:
+    - Keep your current `APP_KEY`. With a different key, encrypted settings can't be read.
+    - Set `DB_PASSWORD` to `opengrc_password` and `DB_ROOT_PASSWORD` to `rootpassword`. The old file created your database with these.
+    - Compose requires `ADMIN_EMAIL` and `ADMIN_PASSWORD`, but they don't change an account that already exists.
+
+4. Rebuild and start OpenGRC:
+```shell
+docker compose up -d --build
+```
+
+5. Restore your uploads:
+```shell
+docker compose cp ./opengrc-uploads/. app:/var/www/html/storage/app/
+docker compose exec app chown -R www-data:www-data storage/app
+```
+
+6. Sign in. If your account still uses the old default password, `admin123`, change it now.
+
+7. Change the old database passwords in MySQL, then set the new ones in `.env` and run `docker compose up -d`:
+```shell
+docker compose exec db mysql -u root -p
+```
+```sql
+ALTER USER 'opengrc_user'@'%' IDENTIFIED BY 'new-database-password';
+ALTER USER 'root'@'localhost' IDENTIFIED BY 'new-root-password';
+ALTER USER 'root'@'%' IDENTIFIED BY 'new-root-password';
+```
+
+OpenGRC now accepts connections only from the machine running Docker. If other people use it, see [Giving Other People Access](installation.md#giving-other-people-access).

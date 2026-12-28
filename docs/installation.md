@@ -8,18 +8,20 @@ This guide walks you through setting up **OpenGRC**, a Laravel 13 application bu
 Before you begin, make sure your system meets the following minimum requirements:
 
 - **PHP**: 8.4 or higher
-    - Note: 8.4 is a new requirement!
-    - Recommended extensions: `mbstring`, `openssl`, `pdo`, `tokenizer`, `xml`, `ctype`, `json`, `bcmath`, `fileinfo`
+    - Required extensions: `bcmath`, `ctype`, `curl`, `dom`, `fileinfo`, `gd`, `iconv`, `intl`, `mbstring`, `openssl`, `pdo`, `simplexml`, `sodium`, `tokenizer`, `xml`, `xmlreader`, `zip`
+    - Database extension: `pdo_mysql` for MySQL or MariaDB, `pdo_sqlite` for SQLite
+    - Many of these come with PHP itself. [Installing the prerequisites on Ubuntu 24.04](#installing-the-prerequisites-on-ubuntu-2404) lists the packages to add
 - **Composer**: 2.5 or higher
-- **Node.js**: 18.0 or higher
-- **npm**: 8.0 or higher
+- **Node.js**: 20.19 or higher in the 20 series, or 22.12 or higher
+- **npm**: 9 or higher
 - **MySQL or SQLite3**: 5.7 or higher (or MariaDB 10.3 or higher) or SQLite 3
   - **Note**: If you are using MySQL, you will need to create the database FIRST before running the installer. SQLite is perfectly fine for small installations and test environments and requires no additional setup.
 
-You can verify your current versions by running the following commands:
+You can verify your current versions, and list the PHP extensions you have with `php -m`, by running the following commands:
 
 ```
 php -v
+php -m
 composer --version
 node -v
 npm -v
@@ -27,6 +29,30 @@ mysql --version
 ```
 
 If any of the requirements are not met, install or update the software accordingly.
+
+!!! warning "PDF reports need the GD extension"
+    OpenGRC installs without `gd`, but audit reports and other PDFs that contain images then fail with "The PHP GD extension is required, but is not installed." To fix an existing Ubuntu server, run `sudo apt-get install php8.4-gd`, then restart PHP-FPM with `sudo systemctl restart php8.4-fpm`, or Apache if it runs PHP itself.
+
+### Installing the Prerequisites on Ubuntu 24.04
+
+Ubuntu 24.04 comes with PHP 8.3 and Node.js 18, which are too old for OpenGRC. These commands add the package sources for newer versions and install everything except a web server and MySQL:
+
+```bash
+# PHP 8.4 and the extensions OpenGRC needs
+sudo apt-get update
+sudo apt-get install -y software-properties-common curl git unzip
+sudo add-apt-repository -y ppa:ondrej/php
+sudo apt-get update
+sudo apt-get install -y php8.4-cli php8.4-fpm php8.4-bcmath php8.4-curl php8.4-gd \
+  php8.4-intl php8.4-mbstring php8.4-mysql php8.4-sqlite3 php8.4-xml php8.4-zip
+
+# Node.js 22 and npm
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+sudo apt-get install -y nodejs
+
+# Composer
+curl -sS https://getcomposer.org/installer | sudo php -- --install-dir=/usr/local/bin --filename=composer
+```
 
 ---
 
@@ -60,9 +86,11 @@ Note: If you need to run this command again, you must delete the database inform
 ### (Alternative) Unattended Installation ###
 If you would like to install with all defaults, using sqlite, admin@example.com/password, you may do the following:
 ```
-composer update
+composer install
 php artisan opengrc:install --unattended
 ```
+
+Everyone can look up this default password, so change it as soon as you sign in.
 
 ---
 

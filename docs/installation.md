@@ -1,7 +1,7 @@
 
 # OpenGRC Installation Guide
 
-This guide walks you through setting up **OpenGRC**, a Laravel 12 application built with Filament 4, from cloning the repository to running the application on your local environment.
+This guide walks you through setting up **OpenGRC**, a Laravel 13 application built with Filament 4, from cloning the repository to running the application on your local environment.
 
 ## Prerequisites
 
@@ -109,76 +109,123 @@ php artisan queue:work
 
 # Docker Installation
 
-OpenGRC includes a production-ready Dockerfile based on Ubuntu 24.04 with Apache, PHP 8.3, and Node.js 20.
+The repository includes a `docker-compose.yml` that runs OpenGRC with a MySQL 8.0 database. You need Docker with the Compose plugin.
 
-## Building the Docker Image
+!!! warning "Already running OpenGRC in Docker?"
+    Read [Updating a Docker installation](updating.md#updating-a-docker-installation) before you pull the latest code. Older versions did not keep uploaded files in a volume, so you must copy them out first.
+
+## Step 1: Get the Code
 
 ```bash
 git clone https://github.com/LeeMangold/OpenGRC.git
 cd OpenGRC
-docker build -t opengrc .
 ```
 
-## Running the Container
+## Step 2: Create the Settings File
 
 ```bash
-docker run -d -p 80:80 --name opengrc opengrc
+install -m 600 .env.compose.example .env
 ```
 
-The application will be available at `http://localhost`.
+Open `.env` and fill in the blank values. There are no default passwords, and OpenGRC will not start until these are set:
 
-## Environment Variables
+| Variable | Description |
+|----------|-------------|
+| `APP_KEY` | Encrypts stored secrets. Generate it with `echo "base64:$(openssl rand -base64 32)"` |
+| `DB_PASSWORD` | Password for the OpenGRC database user. Generate it with `openssl rand -hex 24` |
+| `DB_ROOT_PASSWORD` | Password for the MySQL root user. Generate a different one the same way |
+| `ADMIN_EMAIL` | Email address of the first administrator |
+| `ADMIN_PASSWORD` | Password of the first administrator |
 
-Configure the container using environment variables with the `-e` flag:
+Put single quotes around a value that contains `$`, `#` or spaces.
+
+!!! warning "Back up your APP_KEY"
+    Keep a copy of `APP_KEY` somewhere safe and don't change it. Data encrypted with a lost key can't be recovered.
+
+`ADMIN_EMAIL` and `ADMIN_PASSWORD` are only used to create the first account. `DB_PASSWORD` and `DB_ROOT_PASSWORD` are only applied when the database is first created. Changing any of them in `.env` later does not change the existing account or database.
+
+## Step 3: Start OpenGRC
+
+```bash
+docker compose up -d --build
+```
+
+The first start takes several minutes while the image is built and the database is created. Follow the progress with `docker compose logs -f app`.
+
+Then open `http://localhost:8080` and sign in with the administrator email and password you chose.
+
+## Optional Settings
+
+These also go in `.env`:
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `APP_ENV` | `local` | Application environment (`local`, `production`) |
-| `APP_DEBUG` | `false` | Enable detailed error screens |
-| `DB_CONNECTION` | `sqlite` | Database driver (`sqlite` or `mysql`) |
-| `DB_HOST` | `localhost` | Database host (for MySQL) |
-| `DB_PORT` | - | Database port (`3306` for MySQL) |
-| `DB_DATABASE` | `/var/www/html/database/opengrc.sqlite` | Database name or path |
-| `DB_USERNAME` | - | Database username (for MySQL) |
-| `DB_PASSWORD` | - | Database password (for MySQL) |
+| `APP_URL` | `http://localhost:8080` | The address people use to open OpenGRC |
+| `APP_ENV` | `local` | Set to `production` once OpenGRC is served over HTTPS. Any value other than `local` makes OpenGRC generate `https://` links |
+| `APP_BIND` | `127.0.0.1` | The network interface to listen on |
+| `APP_PORT` | `8080` | The port to listen on |
+| `APP_DEBUG` | `false` | Shows detailed error screens. Leave it off, because they can expose secrets |
 
-### Example with MySQL
+Run `docker compose up -d` after changing them.
+
+## Giving Other People Access
+
+By default, only the machine running Docker can connect. The container serves plain HTTP, so don't open its port to the network directly. Instead:
+
+1. Run a reverse proxy or web application firewall (WAF) that handles HTTPS on the same machine, and point it at `http://127.0.0.1:8080`.
+2. Set `APP_URL` to the `https://` address and `APP_ENV` to `production`.
+3. Keep OpenGRC on an internal network, or behind a VPN or zero-trust access. We don't recommend hosting it on the open internet.
+
+If the proxy runs on a different machine, set `APP_BIND` to an address the proxy can reach, and use a firewall to allow connections from the proxy only.
+
+## Where Data Is Stored
+
+| Volume | Contents |
+|--------|----------|
+| `opengrc_db` | The MySQL database |
+| `opengrc_storage` | Uploaded evidence and documents |
+
+Both survive restarts and rebuilds. Back up both, along with `.env`. Running `docker compose down -v` deletes them permanently.
+
+## Using Your Own MySQL Server
+
+To use an existing MySQL database, build the image and run the container without Compose. Create an empty database first.
 
 ```bash
-docker run -d -p 80:80 \
+docker build -t opengrc .
+docker run -d -p 127.0.0.1:8080:80 \
+  -e APP_KEY='base64:your-generated-key' \
+  -e APP_URL=http://localhost:8080 \
+  -e APP_ENV=local \
   -e DB_CONNECTION=mysql \
   -e DB_HOST=your-mysql-host \
   -e DB_PORT=3306 \
   -e DB_DATABASE=opengrc \
   -e DB_USERNAME=opengrc_user \
-  -e DB_PASSWORD=your_password \
+  -e DB_PASSWORD='your-database-password' \
+  -e ADMIN_EMAIL=you@example.com \
+  -e ADMIN_PASSWORD='your-admin-password' \
+  -v opengrc_storage:/var/www/html/storage/app \
   --name opengrc opengrc
 ```
 
-### Persisting SQLite Data
-
-To persist the SQLite database across container restarts:
-
-```bash
-docker run -d -p 80:80 \
-  -v opengrc-data:/var/www/html/database \
-  --name opengrc opengrc
-```
+The Docker image needs MySQL. SQLite is only supported when you install OpenGRC directly onto a server.
 
 ## Container Features
 
-The Docker image includes:
+The Docker image is based on Ubuntu 24.04 and includes:
 
-- **PHP 8.4** with FPM (optimized for 1GB memory)
-- **Apache 2** with mod_rewrite, mod_headers, and mod_security2
-- **ModSecurity** with OWASP Core Rule Set
-- **Health checks** via HTTP on port 80
+- **PHP 8.4** with FPM
+- **Apache 2**
 - **Cron** configured for Laravel scheduled tasks
+- **Health checks** via HTTP on port 80
+
+The image does not include a web application firewall. Put your own in front of it.
 
 ## Health Check
 
-The container includes a health check that verifies the application is responding:
-
 ```bash
-docker inspect --format='{{.State.Health.Status}}' opengrc
+docker compose ps
 ```
+
+The `app` service shows `healthy` once OpenGRC is responding.

@@ -1,9 +1,10 @@
-site_name: OpenGRC Documentation
+site_name: OpenGRC Community Docs
 site_url: https://docs.opengrc.com
-site_description: Comprehensive documentation for OpenGRC, the open-source Governance, Risk, and Compliance
+site_description: Documentation for OpenGRC Community, the open-source Governance, Risk, and Compliance (GRC) application
 site_author: OpenGRC, LLC
 theme:
   name: material
+  custom_dir: overrides
   logo: img/logo-256.png
   favicon: img/favicon-32x32.png
   palette:

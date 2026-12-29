@@ -1,5 +1,5 @@
 <p style="text-align: center;">
-  <img src="https://github.com/LeeMangold/opengrc-docs/blob/main/docs/img/logo-256.png?raw=true" alt="OpenGRC Logo" />
+  <img src="img/logo-256.png" alt="OpenGRC Logo" />
 </p>
 
 # Welcome to OpenGRC

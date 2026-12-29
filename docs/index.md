@@ -5,7 +5,7 @@
 # OpenGRC Community Docs
 
 !!! note "Community edition only"
-    This documentation applies to OpenGRC Community, the open-source edition you install and run yourself. It does not apply to OpenGRC Enterprise, which has different features and settings. Pages and notes marked **Enterprise Feature** describe functions that are not in the Community edition.
+    This documentation applies to OpenGRC Community, the source-available edition you install and run yourself. It does not apply to OpenGRC Enterprise, which has different features and settings. Pages and notes marked **Enterprise Feature** describe functions that are not in the Community edition.
 
 OpenGRC is a cyber Governance, Risk, and Compliance web application intended for use by small-midsized businesses and teams. OpenGRC provides a resource for those who need to manage a security program but choose not to manage the price tag and complexity of alternatives.
 
@@ -36,7 +36,7 @@ Documentation source repository: [https://github.com/MangoldSecurity/OpenGRC-Doc
 
 ## Contributing to OpenGRC
 
-OpenGRC is an open-source project and we welcome contributions. Pull requests are welcome for both the application and documentation!
+OpenGRC is a source-available project and we welcome contributions. Pull requests are welcome for both the application and documentation!
 
 - **Application**: [https://github.com/LeeMangold/OpenGRC](https://github.com/LeeMangold/OpenGRC)
 - **Documentation**: [https://github.com/MangoldSecurity/OpenGRC-Docs](https://github.com/MangoldSecurity/OpenGRC-Docs)
@@ -44,13 +44,27 @@ OpenGRC is an open-source project and we welcome contributions. Pull requests ar
 More details at [Contributing](https://docs.opengrc.com/contributing)
 
 ## License
-OpenGRC is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International
 
-**Exceptions:**
+OpenGRC is **source-available** under the [Elastic License 2.0](https://github.com/LeeMangold/OpenGRC/blob/main/LICENSE.txt).
 
-* Code Commits prior to April 14, 2025 are MIT Licensed.
-* Commercial use is permitted as long as resale of the OpenGRC code is not involved in any way. In other words, you may use this for your own company to help you in your own GRC endeavors.
-* Hosting of this software for customers - regardless of compensation - is not permitted.
+In plain terms, you may:
+
+* Use OpenGRC for free, including inside a commercial business
+* Self-host it on your own infrastructure, for your own organization
+* Read, modify and redistribute the source
+
+What you may **not** do:
+
+* Offer OpenGRC to third parties as a hosted or managed service
+* Circumvent the license key functionality
+* Remove or obscure licensing and copyright notices
+
+If you want to provide OpenGRC as a service to your own clients, that is what the [MSSP edition](https://opengrc.com/mssp) is for. [Talk to us](https://opengrc.com/contact).
+
+!!! note "License history"
+    Commits prior to April 14, 2025 were released under the MIT License. Commits from April 14, 2025 were released under CC BY-NC-SA 4.0. Those releases remain available under their original terms. The Elastic License 2.0 applies from [the commit that adopted it](https://github.com/LeeMangold/OpenGRC/commit/b24973628) forward.
+
+OpenGRC™ is a trademark of OpenGRC, LLC.
 
 ## Security
 

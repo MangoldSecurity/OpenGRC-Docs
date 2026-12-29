@@ -72,10 +72,8 @@ Optional fields:
 
 ## Approvals and Delegation
 
-From an implementation's detail page:
-
-- **Submit for Approval** starts the approval chain for the implementation record
-- **Request Update** generates a secure link so someone else can update the implementation without full OpenGRC access, the same way it works for [controls](controls.md#approvals-and-delegation)
+!!! enterprise "Enterprise Feature"
+    OpenGRC Enterprise lets you route changes to an implementation through an approval chain, and ask someone else to review the record and propose corrections. [Learn more](../enterprise/approvals-and-workflows.md).
 
 ## Best Practices
 

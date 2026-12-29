@@ -41,7 +41,7 @@ Use a Program Audit when:
 ## AI-Powered Audits
 
 !!! enterprise "Enterprise Feature"
-    OpenGRC Enterprise includes **AI-Powered Audits** that can automatically assess every control in your audit against your documented implementations and policies. Launch an AI audit from the **Workflow** menu on any in-progress audit to get effectiveness ratings, applicability determinations, and detailed auditor notes in minutes. [Learn more](../enterprise/ai-audit.md).
+    OpenGRC Enterprise includes **AI-Powered Audits** that can automatically assess every control in your audit against your documented implementations and policies. It produces effectiveness ratings, applicability determinations, and auditor notes for your team to review. [Learn more](../enterprise/ai-audit.md).
 
 ## Audit Statuses
 

@@ -45,7 +45,7 @@ More details at [Contributing](https://docs.opengrc.com/contributing)
 
 ## License
 
-OpenGRC is **source-available** under the [Elastic License 2.0](https://github.com/LeeMangold/OpenGRC/blob/main/LICENSE.txt).
+OpenGRC is **source-available** under the [Elastic License 2.0](https://github.com/LeeMangold/OpenGRC/blob/main/LICENSE.txt). This documentation is under the same license.
 
 In plain terms, you may:
 

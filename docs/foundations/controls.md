@@ -72,12 +72,8 @@ Optional fields let you add more detail:
 
 ## Approvals and Delegation
 
-From a control's detail page:
-
-- **Submit for Approval** starts the approval chain for the control record
-- **Request Update** asks someone to review and correct the whole record -- there's no way to scope it to specific fields or attach a note. Choose **Assign to**:
-    - **External portal user** -- select or create a portal user, then optionally set **Link expires** (default ~7 days, blank for no expiry), **Single use** (the link stops working after first opened), and **Resumable** (progress saved as a draft between visits, on by default). The recipient gets an emailed magic link into [My Portal](../enterprise/my-portal.md#record-update-requests), where a pre-populated review form lets them propose changes for **Submit for review** -- they never write directly to the control
-    - **Internal user** -- no link fields; the assignee simply gets a to-do on their **To-Do & Approvals** page (Update Requests tab) with no email sent, and uses the ordinary **Edit** action to make the change themselves
+!!! enterprise "Enterprise Feature"
+    OpenGRC Enterprise lets you route changes to a control through an approval chain, and ask someone else to review the record and propose corrections. [Learn more](../enterprise/approvals-and-workflows.md).
 
 ## AI Assistant
 

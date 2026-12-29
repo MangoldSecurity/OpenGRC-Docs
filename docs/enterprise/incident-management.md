@@ -5,6 +5,8 @@
 
 OpenGRC Incident Management provides a complete incident response tracking and documentation platform. Based on the SANS 6-phase incident response model, it guides teams through identification, containment, eradication, recovery, and lessons learned -- with built-in evidence collection, breach notification tracking, playbook automation, and auditor-ready reporting.
 
+![An incident in the Recovery phase](../img/enterprise/incident-management.png)
+
 ## Overview
 
 Incident Management helps organizations:

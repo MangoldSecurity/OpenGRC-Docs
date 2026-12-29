@@ -5,6 +5,8 @@
 
 OpenGRC Project Management provides a structured way to track and remediate findings from audits, risk assessments, and compliance reviews. Create projects to organize corrective actions, assign tasks to team members, and monitor progress through Kanban boards or list views.
 
+![Audit findings tracked on a project board](../img/enterprise/project-management.png)
+
 ## Overview
 
 Project Management helps organizations:

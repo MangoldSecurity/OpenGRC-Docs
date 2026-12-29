@@ -5,6 +5,8 @@
 
 Custom Dashboards let organizations build dashboards tailored to their needs, visualizing the compliance data that matters most to them. Instead of relying on a single fixed view, teams can assemble their own dashboards from a library of widgets pulling data from almost any object in OpenGRC.
 
+![A custom dashboard with control and implementation effectiveness charts](../img/enterprise/custom-dashboards.png)
+
 ## Overview
 
 Custom Dashboards help organizations:

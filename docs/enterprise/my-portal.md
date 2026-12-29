@@ -5,6 +5,8 @@
 
 My Portal is a lightweight, self-service workspace where people complete tasks assigned to them from OpenGRC -- signing policy acknowledgements, proposing updates to a record, or responding to an access review step -- without needing the full admin application.
 
+![Tasks assigned to a person in My Portal](../img/enterprise/my-portal.png)
+
 ## Overview
 
 My Portal provides:

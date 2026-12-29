@@ -5,6 +5,8 @@
 
 Access Reviews (User Access Reviews, or UAR) let organizations periodically verify who has access to which applications, and produce the audit evidence to prove it. A campaign creates recurring or one-off review rounds; each round walks every application in scope through a three-step process and finishes with a manager sign-off that becomes the audit record.
 
+![A completed access review round with its sign-off](../img/enterprise/access-reviews.png)
+
 ## Overview
 
 Access Reviews help organizations:

@@ -46,4 +46,4 @@ The custom domain, `docs.opengrc.com`, is set under **Settings > Pages** in this
 
 ## License
 
-This documentation is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International license. The OpenGRC application is licensed separately, under the [Elastic License 2.0](https://github.com/LeeMangold/OpenGRC/blob/main/LICENSE.txt).
+This documentation is licensed under the [Elastic License 2.0](LICENSE.txt), the same license as the OpenGRC Community application. Earlier versions were released under CC BY-NC-SA 4.0 and remain available under those terms.

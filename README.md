@@ -9,11 +9,11 @@ This repository contains the documentation for [OpenGRC](https://github.com/LeeM
 This documentation site is built with [MkDocs](https://www.mkdocs.org/).
 
 ```bash
-# Install MkDocs Material theme (includes MkDocs)
-pip install mkdocs-material
+# Install the pinned MkDocs Material theme (includes MkDocs)
+pip install -r requirements.txt
 
 # On some systems (e.g., Debian/Ubuntu), you may need:
-# pip install mkdocs-material --break-system-packages
+# pip install -r requirements.txt --break-system-packages
 # Note: This bypasses system package protection. Consider using a virtual environment instead.
 
 # Serve locally with live reload
@@ -25,32 +25,13 @@ mkdocs build
 
 The local server runs at http://127.0.0.1:8000 by default.
 
-## Production Deployment
+## Publishing
 
-For production, use a virtual environment to avoid system package conflicts:
+The site is hosted on GitHub Pages. The workflow in `.github/workflows/docs.yml` builds it on every pull request and publishes it on every push to `main`. To publish again without a new commit, run the **Docs** workflow by hand from the **Actions** tab.
 
-```bash
-# Create and set up venv (one-time)
-python3 -m venv .venv
-.venv/bin/pip install mkdocs-material
+The build uses `mkdocs build --strict`, so any MkDocs warning fails it. The theme version is pinned in `requirements.txt`; update it there in a pull request.
 
-# Build the site
-.venv/bin/mkdocs build --clean
-```
-
-### Automated Builds with Cron
-
-To automatically rebuild the docs when changes are pushed to the repository:
-
-```bash
-*/15 * * * * cd /var/www/html/sites/OpenGRC-docs && git pull --ff-only && .venv/bin/mkdocs build --clean >> /var/www/html/sites/OpenGRC-docs/cron-build.log 2>&1
-```
-
-Build output is logged to `cron-build.log`. Monitor this file to troubleshoot build failures:
-
-```bash
-tail -f /var/www/html/sites/OpenGRC-docs/cron-build.log
-```
+The custom domain, `docs.opengrc.com`, is set under **Settings > Pages** in this repository.
 
 ## Contributing
 

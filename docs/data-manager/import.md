@@ -199,6 +199,15 @@ Expected format: `YYYY-MM-DD` (e.g., `2024-03-15`)
 
 Expected format: `YYYY-MM-DD HH:MM:SS` (e.g., `2024-03-15 14:30:00`)
 
+### File Paths
+
+Some columns hold the path of an uploaded file. An import does not upload files, and accepts a path only in these cases:
+
+- The record already has that path, as when you re-import an export
+- The file is in the upload folder for that kind of record, and no other record uses it
+
+Audit exports and audit reports can't be added to a record this way. A row with any other path fails with a message.
+
 ### Foreign Keys
 
 Foreign key fields require the numeric ID of the related record. Use the Export feature to discover existing IDs.
@@ -231,7 +240,10 @@ Import custom security frameworks with Standards and Controls from structured CS
 
 ## Permissions
 
-Requires the **Import Data** permission to access the Import Data page.
+You need all of these:
+
+- **Import Data**, to open the Import Data page
+- The **Create** and **Update** permissions for the kind of record you import, for example **Create Assets** and **Update Assets**
 
 ## Best Practices
 

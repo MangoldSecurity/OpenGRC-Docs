@@ -279,7 +279,7 @@ Signed in at `/portal/`, a vendor user's navigation is limited to two sections: 
 
 Once a survey is **Completed**, it becomes read-only -- the **Respond** action disappears, only **View** remains, and the answers can no longer be changed through the portal. There is no vendor-side way to reopen a submitted survey; if corrections are needed after submission, use [Resending Questions for Correction](#resending-questions-for-correction) from the admin side.
 
-**Documents** (`/portal/documents`) lists the vendor's compliance documents with columns **Type**, **Name**, **Status**, **Expires**, and **Actions** (**View** / **Download**). **Upload Document** opens a form with **Document Type** (grouped by Security & Compliance, Legal & Commercial, and Other), **Document Name**, **Description**, a drag-and-drop **Document File** field, and optional **Issue Date** / **Expiration Date** fields. Once a document has been reviewed and approved, the vendor can only view and download it -- editing or replacing it requires uploading a new document record.
+**Documents** (`/portal/documents`) lists the vendor's compliance documents with columns **Type**, **Name**, **Status**, **Expires**, and **Actions** (**View** / **Download**). **Upload Document** opens a form with **Document Type** (grouped by Security & Compliance, Legal & Commercial, and Other), **Document Name**, **Description**, a drag-and-drop **Document File** field, and optional **Issue Date** / **Expiration Date** fields. Vendors can edit a document while it is a **Draft** or after it was **Rejected**. While it is under review or approved, they can only view and download it.
 
 Vendors can also update their own **Name**, **Email address**, and password from **Profile**, under the user menu.
 

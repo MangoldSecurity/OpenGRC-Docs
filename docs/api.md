@@ -90,6 +90,15 @@ Load relationships using the `with` parameter:
 GET /api/controls/1?with=standard,implementations
 ```
 
+`with` works when you get a single record. Lists ignore it.
+
+Each endpoint accepts only the relations listed for it below:
+
+- A name that is not listed returns `422 Unprocessable Entity`.
+- A relation that you may not list returns `403 Forbidden`. For example, `with=implementations` needs the `List Implementations` permission.
+
+Some relations are included without asking. If you may not list one of those, it is left out of the response.
+
 ## Available Endpoints
 
 ### Users
@@ -151,7 +160,7 @@ GET /api/controls/1?with=standard,implementations
 
 **Searchable Fields:** `code`, `title`, `description`
 
-**Relations:** `controls`, `programs`
+**Relations:** `controls`, `programs`, `audits`
 
 ### Controls
 
@@ -166,7 +175,7 @@ GET /api/controls/1?with=standard,implementations
 
 **Searchable Fields:** `identifier`, `title`, `description`, `standard.code`, `standard.title`
 
-**Relations:** `standard`, `implementations`, `controlOwner`
+**Relations:** `standard`, `implementations`, `controlOwner`, `policies`, `programs`
 
 ### Implementations
 
@@ -181,7 +190,7 @@ GET /api/controls/1?with=standard,implementations
 
 **Searchable Fields:** `title`, `details`, `notes`
 
-**Relations:** `controls`, `risks`, `assets`, `implementationOwner`
+**Relations:** `controls`, `risks`, `assets`, `implementationOwner`, `policies`, `applications`, `vendors`
 
 ### Audits
 
@@ -196,7 +205,7 @@ GET /api/controls/1?with=standard,implementations
 
 **Searchable Fields:** `title`, `description`, `audit_type`
 
-**Relations:** `manager`, `standard`, `auditItems`
+**Relations:** `manager`, `standard`, `program`, `members`, `auditItems`, `auditItems.auditable`, `auditItems.dataRequests`, `auditItems.dataRequests.responses`, `dataRequest`, `dataRequest.responses`
 
 **Special Parameters:**
 - `with_details=true` - Load all related audit items with full details
@@ -229,7 +238,7 @@ GET /api/controls/1?with=standard,implementations
 
 **Searchable Fields:** `name`, `description`
 
-**Relations:** `programManager`, `standards`, `controls`
+**Relations:** `programManager`, `standards`, `controls`, `risks`, `audits`
 
 ### Risks
 
@@ -244,7 +253,7 @@ GET /api/controls/1?with=standard,implementations
 
 **Searchable Fields:** `title`, `description`, `mitigation`
 
-**Relations:** `riskOwner`, `implementations`
+**Relations:** `implementations`, `policies`, `programs`, `assets`
 
 ### Vendors
 
@@ -259,6 +268,8 @@ GET /api/controls/1?with=standard,implementations
 
 **Searchable Fields:** `name`, `description`, `contact_name`, `contact_email`
 
+**Relations:** `vendorManager`, `applications`, `implementations`
+
 ### Applications
 
 **Base URL:** `/api/applications`
@@ -272,7 +283,7 @@ GET /api/controls/1?with=standard,implementations
 
 **Searchable Fields:** `name`, `description`, `vendor.name`
 
-**Relations:** `vendor`, `applicationOwner`
+**Relations:** `vendor`, `owner`, `implementations`
 
 ### Assets
 
@@ -287,7 +298,7 @@ GET /api/controls/1?with=standard,implementations
 
 **Searchable Fields:** `name`, `description`, `asset_tag`
 
-**Relations:** `assetOwner`, `implementations`
+**Relations:** `assignedToUser`, `implementations`, `risks`
 
 ### Data Requests
 
@@ -301,7 +312,7 @@ GET /api/controls/1?with=standard,implementations
 
 **Searchable Fields:** `request_text`
 
-**Relations:** `audit`, `auditItem`, `responses`
+**Relations:** `audit`, `auditItem`, `auditItems`, `responses`, `assignedTo`, `createdBy`
 
 ### Data Request Responses
 
@@ -315,7 +326,7 @@ GET /api/controls/1?with=standard,implementations
 
 **Searchable Fields:** `response_text`
 
-**Relations:** `dataRequest`, `requestee`
+**Relations:** `dataRequest`, `requestee`, `requester`
 
 ### File Attachments
 
@@ -328,6 +339,8 @@ GET /api/controls/1?with=standard,implementations
 - `DELETE /api/file-attachments/{id}` - Delete a file attachment
 
 **Searchable Fields:** `filename`, `original_filename`
+
+**Relations:** `audit`, `auditItem`, `dataRequest`
 
 ## Response Formats
 
@@ -428,8 +441,10 @@ curl -X POST "https://your-domain.com/api/users" \
 
 ### List Users with Roles
 
+Each user's roles are included, unless you may not list roles.
+
 ```bash
-curl -X GET "https://your-domain.com/api/users?with=roles" \
+curl -X GET "https://your-domain.com/api/users" \
   -H "Authorization: Bearer YOUR_TOKEN" \
   -H "Accept: application/json"
 ```

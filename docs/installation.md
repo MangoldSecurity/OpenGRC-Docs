@@ -163,7 +163,7 @@ Open `.env` and fill in the blank values. There are no default passwords, and Op
 | `DB_PASSWORD` | Password for the OpenGRC database user. Generate it with `openssl rand -hex 24` |
 | `DB_ROOT_PASSWORD` | Password for the MySQL root user. Generate a different one the same way |
 | `ADMIN_EMAIL` | Email address of the first administrator |
-| `ADMIN_PASSWORD` | Password of the first administrator |
+| `ADMIN_PASSWORD` | Password of the first administrator, at least 12 characters. You choose a new one when you first sign in |
 
 Put single quotes around a value that contains `$`, `#` or spaces.
 
@@ -180,7 +180,7 @@ docker compose up -d --build
 
 The first start takes several minutes while the image is built and the database is created. Follow the progress with `docker compose logs -f app`.
 
-Then open `http://localhost:8080` and sign in with the administrator email and password you chose.
+Then open `http://localhost:8080` and sign in with the administrator email and password you chose. OpenGRC then asks you to set a new password.
 
 ## Optional Settings
 
@@ -234,7 +234,7 @@ docker run -d -p 127.0.0.1:8080:80 \
   -e DB_USERNAME=opengrc_user \
   -e DB_PASSWORD='your-database-password' \
   -e ADMIN_EMAIL=you@example.com \
-  -e ADMIN_PASSWORD='your-admin-password' \
+  -e ADMIN_PASSWORD='at-least-12-characters' \
   -v opengrc_storage:/var/www/html/storage/app \
   --name opengrc opengrc
 ```

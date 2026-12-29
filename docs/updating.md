@@ -7,6 +7,9 @@ Back up your database and `.env` file before you update. If you use Docker, see 
 
 **Using the update script is highly recommended!**
 
+!!! warning "Updating from a version before 1.1.0"
+    Version 1.1.0 fixes several security problems and needs a few checks afterwards, such as reviewing your vendor portal accounts and your `.env` file. Some people may also lose buttons they had before, because every action now checks a permission. Read the [1.1.0 release notes](https://github.com/LeeMangold/OpenGRC/releases/tag/v1.1.0) before you update.
+
 !!! warning "Behind a cloud WAF or proxy?"
     OpenGRC only accepts visitor IP addresses from proxies it trusts. By default, those are proxies on the same machine or a private network. If yours connects from a public address, add its address ranges to `TRUSTED_PROXIES` in `.env` before you update, for example `TRUSTED_PROXIES=private_ranges,203.0.113.0/24`. Otherwise all visitors appear to come from the proxy and share one rate limit.
 
@@ -17,6 +20,8 @@ From the ***installation path***, simply run
 ``` 
 
 The script runs `git stash` first, so local changes to OpenGRC's own files are set aside and not restored. For details on exactly what this does, refer to the Manual Process below.
+
+The first time you update to 1.1.0 or later, your old copy of the script runs. Run `php artisan opengrc:rotate-default-admin-password` yourself afterwards. Later updates do it for you.
 
 ### Manual Process
 In cases where automated update is not desired or possible, the following can be performed from the ***installation path***. The updater script performs the same steps, except for setting permissions
@@ -36,18 +41,23 @@ composer install
 php artisan migrate
 ```
 
-4. Build all the front-end dependencies
+4. Replace any account password that is still a published default. The new password is shown only once
+```shell
+php artisan opengrc:rotate-default-admin-password
+```
+
+5. Build all the front-end dependencies
 ```shell
 npm install
 npm run build
 ```
 
-5. Set Permissions properly
+6. Set Permissions properly
 ```shell
 ./set_permissions
 ```
 
-6. Clear caches
+7. Clear caches
 ```shell
 php artisan cache:clear
 ```
@@ -96,7 +106,10 @@ docker compose cp ./opengrc-uploads/. app:/var/www/html/storage/app/
 docker compose exec app chown -R www-data:www-data storage/app
 ```
 
-6. Sign in. If your account still uses the old default password, `admin123`, change it now.
+6. If an account still used a published default password, such as `admin123`, OpenGRC replaced it when it started. That account's API tokens stop working, so create new ones. If other people could reach OpenGRC while it had the default password, look for administrator accounts and API tokens you did not create. Read the new password in the log, then sign in and choose your own:
+```shell
+docker compose logs app
+```
 
 7. Change the old database passwords in MySQL, then set the new ones in `.env` and run `docker compose up -d`:
 ```shell

@@ -1,6 +1,8 @@
-# OpenGRC Documentation
+# OpenGRC Community Docs
 
-This repository contains the documentation for [OpenGRC](https://github.com/LeeMangold/OpenGRC), a cyber Governance, Risk, and Compliance (GRC) web application for small businesses and teams.
+This repository contains the documentation for the Community edition of [OpenGRC](https://github.com/LeeMangold/OpenGRC), a cyber Governance, Risk, and Compliance (GRC) web application for small businesses and teams.
+
+It does not apply to OpenGRC Enterprise.
 
 **Live documentation**: https://docs.opengrc.com
 

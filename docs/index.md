@@ -2,7 +2,10 @@
   <img src="img/logo-256.png" alt="OpenGRC Logo" />
 </p>
 
-# Welcome to OpenGRC
+# OpenGRC Community Docs
+
+!!! note "Community edition only"
+    This documentation applies to OpenGRC Community, the open-source edition you install and run yourself. It does not apply to OpenGRC Enterprise, which has different features and settings. Pages and notes marked **Enterprise Feature** describe functions that are not in the Community edition.
 
 OpenGRC is a cyber Governance, Risk, and Compliance web application intended for use by small-midsized businesses and teams. OpenGRC provides a resource for those who need to manage a security program but choose not to manage the price tag and complexity of alternatives.
 
@@ -24,10 +27,10 @@ OpenGRC is a web-based tool that requires the user to run a webserver and a data
 While OpenGRC is intended to be an easy-to-use tool, it does require some technical knowledge to install and maintain. If you are not comfortable with the installation process, you may want to consider a professional support option to help you get started.
 
 ### Commercial Offering
-OpenGRC, LLC offers business-grade hosting for those who don't have the expertise available to manage and maintain your GRC solution. Find out more at [OpenGRC.com](https://docs.opengrc.com)
+OpenGRC, LLC offers business-grade hosting for those who don't have the expertise available to manage and maintain your GRC solution. Find out more at [OpenGRC.com](https://opengrc.com)
 
 ## Documentation
-All OpenGRC Documentation is maintained at [https://docs.opengrc.com](https://docs.opengrc.com).
+All OpenGRC Community documentation is maintained at [https://docs.opengrc.com](https://docs.opengrc.com).
 
 Documentation source repository: [https://github.com/MangoldSecurity/OpenGRC-Docs](https://github.com/MangoldSecurity/OpenGRC-Docs)
 

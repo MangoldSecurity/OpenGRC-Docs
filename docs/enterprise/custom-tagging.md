@@ -5,6 +5,8 @@
 
 Custom Tags let organizations create their own free-form labels and apply them across almost any record in OpenGRC -- Controls, Implementations, Standards, Vendors, Surveys, Custom Dashboards, and more. Unlike Department and Scope, which are fixed, managed classification lists, tags are open-ended: create as many as you need, and apply as many as make sense to a single record.
 
+![The list of tags and how many records use each one](../img/enterprise/custom-tagging.png)
+
 ## Overview
 
 Custom Tagging helps organizations:

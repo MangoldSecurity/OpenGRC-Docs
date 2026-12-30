@@ -37,3 +37,5 @@ block-beta
 2. **Evidence gathering** -- Surveyor searches your policies, procedures, standards, and implementations for relevant evidence
 3. **AI response generation** -- An AI agent crafts a professional response with supporting assessment details
 4. **Review and deliver** -- Review the response, adjust if needed, and deliver to the requesting party
+
+![A sample question and the response Surveyor generated](../img/enterprise/surveyor.png)

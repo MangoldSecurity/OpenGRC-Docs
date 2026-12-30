@@ -5,6 +5,8 @@
 
 Policy Acknowledgement Campaigns let you formally distribute approved policies to your workforce -- and to external contacts -- and track who has read and signed off on them. A campaign can bundle multiple policies into a single "pack," run on a recurring cadence, automatically remind outstanding recipients, and re-issue acknowledgements when a signed policy's content changes. Recipients complete their acknowledgement in [My Portal](my-portal.md).
 
+![Progress across open acknowledgement campaigns](../img/enterprise/policy-acknowledgements.png)
+
 ## Overview
 
 Policy Acknowledgements support:

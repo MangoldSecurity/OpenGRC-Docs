@@ -5,6 +5,8 @@
 
 OpenGRC Risk Assessor is an AI-powered security risk assessment platform. It guides organizations through a structured process to identify, evaluate, and treat risks -- with optional AI assistance at every step. Choose between a fully manual assessment or an AI-assisted guided mode that recommends risks based on your organization's profile.
 
+![A completed risk assessment with scored risks](../img/enterprise/risk-assessor.png)
+
 ## Overview
 
 Risk Assessor helps organizations:

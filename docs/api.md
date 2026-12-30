@@ -64,6 +64,8 @@ Example:
 GET /api/standards?per_page=25&page=2
 ```
 
+These parameters, and the ones for searching and sorting, take a single value. A list, such as `search[]=term`, is refused with a `422` response.
+
 ### Searching
 
 Search across the searchable fields of the resource:
@@ -96,6 +98,15 @@ Load relationships using the `with` parameter:
 ```bash
 GET /api/controls/1?with=standard,implementations
 ```
+
+### Creating and Updating
+
+Send the fields listed under "Writable Fields" of the resource. A new record needs the required fields, and an update can send only the fields that change. A value that the field cannot hold is refused with a `422` response that names the field.
+
+- A field with a default cannot be `null`. Leave it out to get the default, or to keep the value it has.
+- Send a date as `YYYY-MM-DD`.
+- A reference such as `owner_id` is the ID of a record that exists and is not deleted. A record can keep a reference to something that was deleted later.
+- A field that the server sets, such as `id`, `created_at`, `logo` or a calculated score, is ignored, unless the resource says that it is refused.
 
 ### Deleting and Restoring
 
@@ -171,6 +182,14 @@ Deleting an audit also deletes its items and data requests, and deleting an audi
 
 **Sortable Fields:** `id`, `code`, `name`, `status`, `created_at`, `updated_at`
 
+**Writable Fields:**
+- `code` - required, unique, also among deleted standards
+- `name`, `description`, `authority` - required
+- `reference_url` - optional, a URL of at most 255 characters
+- `status` - `Draft` (default), `In Scope` or `Not in Scope`
+
+Earlier versions of the API listed a field `title`, which was never stored. A request that contains it is refused. Use `name`.
+
 **Relations:** `controls`, `programs`
 
 ### Controls
@@ -187,6 +206,20 @@ Deleting an audit also deletes its items and data requests, and deleting an audi
 **Searchable Fields:** `code`, `title`, `description`, `standard.code`, `standard.name`
 
 **Sortable Fields:** `id`, `code`, `title`, `effectiveness`, `created_at`, `updated_at`
+
+**Writable Fields:**
+- `standard_id` - required, the standard that the control belongs to
+- `code` - required, unique among all controls, also the deleted ones
+- `title`, `description` - required
+- `discussion`, `test` - optional
+- `type` - `Administrative`, `Technical`, `Physical`, `Operational` or `Other` (default)
+- `category` - `Preventive`, `Detective`, `Corrective`, `Deterrent`, `Compensating`, `Recovery`, `Other` (default) or `Unknown`
+- `enforcement` - `Mandatory` (default), `Addressable`, `Optional` or `Other`
+- `effectiveness` - `Effective`, `Partially Effective`, `Not Effective` or `Not Assessed` (default)
+- `applicability` - `Applicable`, `Not Applicable`, `Partially Applicable` or `Unknown` (default)
+- `control_owner_id` - optional, an active user
+
+Earlier versions of the API listed the fields `identifier` and `status`, which were never stored. A request that contains one of them is refused. Use `code` for the identifier.
 
 **Relations:** `standard`, `implementations`, `controlOwner`
 
@@ -205,6 +238,14 @@ Deleting an audit also deletes its items and data requests, and deleting an audi
 
 **Sortable Fields:** `id`, `title`, `status`, `effectiveness`, `created_at`, `updated_at`
 
+**Writable Fields:**
+- `title` - required
+- `code` - optional, unique, also among deleted implementations
+- `details`, `notes`, `test_procedure` - optional
+- `status` - `Implemented`, `Partially Implemented`, `Not Implemented` or `Unknown` (default)
+- `effectiveness` - `Effective`, `Partially Effective`, `Not Effective` or `Not Assessed` (default)
+- `implementation_owner_id` - optional, an active user
+
 **Relations:** `controls`, `risks`, `assets`, `implementationOwner`
 
 ### Audits
@@ -221,7 +262,27 @@ Deleting an audit also deletes its items and data requests, and deleting an audi
 
 **Sortable Fields:** `id`, `title`, `audit_type`, `status`, `start_date`, `end_date`, `created_at`, `updated_at`
 
+**Writable Fields:**
+- `title` - required
+- `audit_type` - required: `standards`, `implementations` or `program`. `controls` is accepted as well, for earlier clients.
+- `start_date`, `end_date` - required
+- `description` - optional
+- `status` - `Not Started` (default), `In Progress`, `Completed` or `Unknown`
+- `manager_id` - optional, an active user
+- `program_id` - optional, the program of an audit of type `program`
+- `sid` - optional, the ID of the standard
+
 **Relations:** `manager`, `standard`, `auditItems`
+
+Changing the `status` takes the permission to update audits and being the manager of the audit, or a Super Admin. Sending the current status back is allowed. A new audit can only have another status than `Not Started` when its `manager_id` is the caller, or the caller is a Super Admin. It cannot be created as `Completed`: create it first, then complete it.
+
+An existing audit follows the same rules as in the web interface:
+- Only an audit that is `In Progress` can be `Completed`. A Super Admin can complete any audit.
+- Only a Super Admin changes the status of a `Completed` audit.
+- Completing an audit also completes its items, copies their effectiveness and applicability to the controls and implementations, and stores the final report. The other fields of the same request are saved first, so the report shows them.
+- When the report cannot be made or stored, nothing is saved, and the answer is a `500` with a `message`.
+
+A caller who does not manage the audit gets a `403`. A status that the audit cannot get now is a `422` on `status`.
 
 `start_date` and `end_date` are required, and are returned as `YYYY-MM-DD`. The end date cannot be before the start date, also when an update sends only one of them.
 
@@ -267,6 +328,12 @@ Besides the permission, creating, changing or deleting an item takes a place on 
 
 **Sortable Fields:** `id`, `name`, `created_at`, `updated_at`
 
+**Writable Fields:**
+- `name` - required
+- `scope_status` - required: `In Scope`, `Out of Scope` or `Pending Review`
+- `description` - optional
+- `program_manager_id` - optional, an active user
+
 **Relations:** `programManager`, `standards`, `controls`
 
 ### Risks
@@ -282,6 +349,18 @@ Besides the permission, creating, changing or deleting an item takes a place on 
 **Searchable Fields:** `code`, `name`, `description`
 
 **Sortable Fields:** `id`, `code`, `name`, `status`, `inherent_likelihood`, `inherent_impact`, `inherent_risk`, `residual_likelihood`, `residual_impact`, `residual_risk`, `created_at`, `updated_at`
+
+**Writable Fields:**
+- `code` - required, unique
+- `name` - required
+- `description` - optional
+- `status` - `Not Assessed` (default), `In Progress`, `Assessed` or `Closed`
+- `inherent_likelihood`, `inherent_impact`, `residual_likelihood`, `residual_impact` - a whole number from 1 to 5. The default is 3.
+- `is_active` - `true` (default) or `false`
+
+The server calculates `inherent_risk` and `residual_risk` as likelihood times impact.
+
+Earlier versions of the API listed the fields `title`, `mitigation`, `likelihood`, `impact`, `risk_level` and `risk_owner_id`, which were never stored. A request that contains one of them is refused. Use `name` for the title, and the inherent and residual fields for likelihood and impact.
 
 **Relations:** `implementations`
 
@@ -300,6 +379,19 @@ Besides the permission, creating, changing or deleting an item takes a place on 
 
 **Sortable Fields:** `id`, `name`, `risk_rating`, `risk_score`, `created_at`, `updated_at`
 
+**Writable Fields:**
+- `name` - required
+- `vendor_manager_id` - required, an active user
+- `description`, `address`, `notes` - optional
+- `url` - optional, a URL of at most 512 characters
+- `contact_name`, `contact_email`, `contact_phone` - optional
+- `status` - `Pending` (default), `Accepted`, `Rejected`, `Expired` or `Terminated`
+- `risk_rating` - `Very Low`, `Low`, `Medium` (default), `High` or `Critical`
+
+The server calculates `risk_score`.
+
+Earlier versions of the API listed the fields `website` and `risk_level`, which were never stored. A request that contains one of them is refused. Use `url` and `risk_rating`.
+
 ### Applications
 
 **Base URL:** `/api/applications`
@@ -314,6 +406,17 @@ Besides the permission, creating, changing or deleting an item takes a place on 
 **Searchable Fields:** `name`, `description`, `vendor.name`
 
 **Sortable Fields:** `id`, `name`, `created_at`, `updated_at`
+
+**Writable Fields:**
+- `name` - required
+- `owner_id` - required, an active user
+- `vendor_id` - required
+- `type` - `SaaS`, `Desktop`, `Server`, `Appliance` or `Other` (default)
+- `status` - `Approved` (default), `Rejected`, `Limited` or `Expired`
+- `description`, `notes` - optional
+- `url` - optional, a URL of at most 512 characters
+
+Earlier versions of the API listed the fields `application_owner_id` and `version`, which were never stored. A request that contains one of them is refused. Use `owner_id` for the owner.
 
 **Relations:** `vendor`, `owner`
 
@@ -332,7 +435,116 @@ Besides the permission, creating, changing or deleting an item takes a place on 
 
 **Sortable Fields:** `id`, `name`, `asset_type_id`, `created_at`, `updated_at`
 
+**Writable Fields:**
+- `asset_tag` - required, unique, also among deleted assets
+- `name` - required
+- Text of at most 255 characters: `serial_number`, `manufacturer`, `model`, `processor`, `storage_type`, `graphics_card`, `mac_address`, `ip_address`, `hostname`, `operating_system`, `os_version`, `building`, `floor`, `room`, `cloud_provider`, `purchase_order_number`, `invoice_number`, `depreciation_method`, `warranty_type`, `warranty_provider`, `support_contract_number`, `disposal_method`, `license_type`, `endpoint_agent_id`, `alternative_name`
+- Longer text: `notes`, `maintenance_notes`, and `license_key` of at most 8000 characters
+- Whole numbers from 0: `ram_gb`, `storage_capacity_gb`, `expected_life_years`, `license_seats`
+- Numbers with at most two decimals: `purchase_price`, `current_value`, `residual_value`, `cost_per_hour`, `depreciation_rate` (at most 999.99), `screen_size` (0 to 99.99)
+- Dates: `purchase_date`, `warranty_start_date`, `warranty_end_date` (after the start date), `support_expiry_date`, `received_date`, `deployment_date`, `last_audit_date`, `next_audit_date`, `retirement_date`, `disposal_date`, `license_expiry_date`
+- Dates with a time: `assigned_at`, `last_maintenance_date`, `next_maintenance_date`, `last_security_scan`
+- IDs of taxonomy terms: `asset_type_id`, `category_id`, `status_id`, `location_id`, `department_id`, `supplier_id`, `condition_id`, `compliance_status_id`, `data_classification_id`, `asset_exposure_id`, `asset_criticality_id`
+- `assigned_to_user_id` - an active user
+- `parent_asset_id` - another asset
+- `encryption_enabled`, `antivirus_installed`, `is_active` - `true` or `false`. Only `is_active` is `true` by default.
+- `tags` - a list of texts
+
+Earlier versions of the API listed the fields `description`, `asset_type`, `asset_owner_id`, `location` and `status`, which were never stored. A request that contains one of them is refused. Use `notes`, `asset_type_id`, `assigned_to_user_id`, `location_id` and `status_id`.
+
 **Relations:** `assignedToUser`, `implementations`
+
+### Policies
+
+**Base URL:** `/api/policies`
+
+- `GET /api/policies` - List all policies
+- `POST /api/policies` - Create a new policy
+- `GET /api/policies/{id}` - Get a specific policy
+- `PUT /api/policies/{id}` - Update a policy
+- `DELETE /api/policies/{id}` - Delete a policy
+- `POST /api/policies/{id}/restore` - Restore a soft-deleted policy
+
+**Searchable Fields:** `code`, `name`, `policy_scope`, `purpose`, `body`
+
+**Sortable Fields:** `id`, `code`, `name`, `created_at`, `updated_at`
+
+**Writable Fields:**
+- `code` - required, unique, also among deleted policies
+- `name` - required
+- `document_type` - `policy` (default), `procedure`, `standard`, `guide`, `handbook` or `other`
+- `policy_scope`, `purpose`, `body` - optional
+- `scope_id`, `department_id`, `status_id` - optional, the IDs of taxonomy terms
+- `owner_id` - optional, an active user
+- `effective_date`, `retired_date` - optional
+- `revision_history` - optional, a list of entries with `version`, `date`, `author` and `changes`, which are all required
+
+The file of a policy, `document_path`, can only be uploaded in the web interface.
+
+**Relations:** `status`, `scope`, `department`, `owner`, `creator`, `updater`, `controls`, `implementations`, `risks`
+
+### Checklists
+
+**Base URL:** `/api/checklists`
+
+- `GET /api/checklists` - List all checklists
+- `POST /api/checklists` - Create a new checklist
+- `GET /api/checklists/{id}` - Get a specific checklist
+- `PUT /api/checklists/{id}` - Update a checklist
+- `DELETE /api/checklists/{id}` - Delete a checklist
+- `POST /api/checklists/{id}/approve` - Approve a completed checklist
+
+A checklist is a kind of survey, so these endpoints check the permissions for surveys, such as `List Surveys`. Approving takes `Update Checklists` instead.
+
+**Searchable Fields:** `title`, `description`, `template.title`
+
+**Sortable Fields:** `id`, `title`, `status`, `due_date`, `completed_at`, `created_at`, `updated_at`
+
+**Writable Fields:**
+- `survey_template_id` - required, an active checklist template (on creation only)
+- `title` - optional, at most 255 characters
+- `description` - optional
+- `assigned_to_id` - optional, an active user
+- `due_date` - optional
+- `status` - `draft`, `sent`, `in_progress`, `pending_scoring`, `completed` or `expired` (on update only). A new checklist is a `draft`.
+
+**Approving a checklist:**
+- `approval_signature` - required, the name of the approver as a signature, at most 255 characters
+- `approval_notes` - optional, at most 2000 characters
+
+Only the designated approver of the checklist can approve it, and only with the `Update Checklists` permission. That also holds for a Super Admin. The approver is chosen in the web interface, and a checklist without one cannot be approved. Anyone else gets a `403 Forbidden` response. A checklist that is not `completed` or is already approved gives a `400 Bad Request` response.
+
+The approval is in `latest_approval`, with its `signature`, `notes`, `approved_at` and the `approver_id`, `approver_name` and `approver_email` of the approver. It is `null` as long as nobody has approved the checklist. A change to the checklist or its answers clears the approval, so `latest_approval` is `null` again and the approver has to approve the checklist once more.
+
+**Relations:** `template`, `template.questions`, `answers`, `assignedTo`, `createdBy`, `approver`, `latestApproval`
+
+### Checklist Templates
+
+**Base URL:** `/api/checklist-templates`
+
+- `GET /api/checklist-templates` - List all checklist templates
+- `POST /api/checklist-templates` - Create a new checklist template
+- `GET /api/checklist-templates/{id}` - Get a specific checklist template
+- `PUT /api/checklist-templates/{id}` - Update a checklist template
+- `DELETE /api/checklist-templates/{id}` - Delete a checklist template
+
+These endpoints check the permissions for survey templates, such as `List SurveyTemplates`. A template that has checklists cannot be deleted: the request gets a `409 Conflict` response.
+
+**Searchable Fields:** `title`, `description`
+
+**Sortable Fields:** `id`, `title`, `status`, `recurrence_frequency`, `next_checklist_due_at`, `created_at`, `updated_at`
+
+**Writable Fields:**
+- `title` - required, at most 255 characters
+- `description` - optional
+- `status` - `draft` (default), `active` or `archived`
+- `default_assignee_id` - optional, an active user
+- `recurrence_frequency` - optional: `daily`, `weekly`, `monthly`, `quarterly` or `yearly`
+- `recurrence_interval` - optional, 1 to 3650
+- `recurrence_day_of_week` - optional, 0 (Sunday) to 6
+- `recurrence_day_of_month` - optional, 1 to 31
+
+**Relations:** `questions`, `defaultAssignee`, `createdBy`
 
 ### Data Requests
 
@@ -368,7 +580,7 @@ Creating a request does not ask anyone for a response. Create a data request res
 
 **Base URL:** `/api/data-request-responses`
 
-- `GET /api/data-request-responses` - List all data request responses
+- `GET /api/data-request-responses` - List the data request responses that you may read
 - `POST /api/data-request-responses` - Create a new data request response
 - `GET /api/data-request-responses/{id}` - Get a specific data request response
 - `PUT /api/data-request-responses/{id}` - Update a data request response

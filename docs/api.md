@@ -34,13 +34,18 @@ Rate limit headers are included in all responses:
 
 ## Permissions
 
-All endpoints check permissions using the Spatie Permission system. Required permissions follow this pattern:
+All endpoints use Laravel policies for authorization, which check permissions via the Spatie Permission system. The API uses the same policies as the Filament web interface, ensuring consistent authorization across both.
 
-- `GET /api/resources` → `List {Resources}` permission
-- `POST /api/resources` → `Create {Resources}` permission
-- `GET /api/resources/{id}` → `Read {Resources}` permission
-- `PUT/PATCH /api/resources/{id}` → `Update {Resources}` permission
-- `DELETE /api/resources/{id}` → `Delete {Resources}` permission
+Required permissions follow this pattern:
+
+- `GET /api/resources` → `List {Resources}` permission (via `viewAny` policy)
+- `POST /api/resources` → `Create {Resources}` permission (via `create` policy)
+- `GET /api/resources/{id}` → `Read {Resources}` permission (via `view` policy)
+- `PUT/PATCH /api/resources/{id}` → `Update {Resources}` permission (via `update` policy)
+- `DELETE /api/resources/{id}` → `Delete {Resources}` permission (via `delete` policy)
+- `POST /api/resources/{id}/restore` → `Update {Resources}` permission (via `restore` policy), only for the types that [can be restored](#deleting-and-restoring)
+
+Users have other permissions, see [Users](#users).
 
 If a user lacks the required permission, the API returns a `403 Forbidden` response.
 
@@ -61,9 +66,11 @@ GET /api/standards?per_page=25&page=2
 
 ### Searching
 
-Search across searchable fields:
+Search across the searchable fields of the resource:
 
 - `search` - Search term to filter results
+
+A field of a related record, such as `standard.name`, only counts for a caller who may list that type of record. The template of a checklist is part of the checklist, so its `template.title` counts for everyone who may list checklists.
 
 Example:
 ```bash
@@ -72,7 +79,7 @@ GET /api/controls?search=encryption
 
 ### Sorting
 
-Sort results by any sortable field:
+Sort results by one of the sortable fields of the resource. Any other name is ignored.
 
 - `sort` - Field name to sort by
 - `direction` - Sort direction (`asc` or `desc`)
@@ -90,6 +97,14 @@ Load relationships using the `with` parameter:
 GET /api/controls/1?with=standard,implementations
 ```
 
+### Deleting and Restoring
+
+A deleted user, standard, control, implementation, policy, vendor, application or asset is only marked as deleted and can be restored.
+
+Deleting an audit, audit item, program, risk, data request, data request response or file attachment is permanent. It cannot be restored.
+
+Deleting an audit also deletes its items and data requests, and deleting an audit item deletes the data requests that name it in `audit_item_id`. A request that is only linked to the item, such as one that was created on the page of an audit, stays with its evidence. Deleting an audit, a data request or a response also deletes the responses under it and all their attachments, with the stored files. Two kinds of files are kept: a file that another record still names, and a file that was uploaded on the page of an audit in the web interface.
+
 ## Available Endpoints
 
 ### Users
@@ -105,10 +120,13 @@ GET /api/controls/1?with=standard,implementations
 
 **Searchable Fields:** `name`, `email`
 
+**Sortable Fields:** `id`, `name`, `email`, `created_at`, `updated_at`, `last_activity`
+
 **Relations:** `roles`, `permissions`, `managedPrograms`
 
 **Required Permissions:**
-- Only users with "Manage Users" permission can access these endpoints
+- Listing, reading, deleting and restoring users takes the `Manage Users` permission
+- Creating a user takes the `Create Users` permission, and updating one takes `Update Users`. `Manage Users` is not enough. OpenGRC does not create these two permissions itself, so by default only a Super Admin can create and update users with the API
 - Password must meet security requirements: minimum 12 characters, mixed case, not previously compromised
 
 **Create User Request:**
@@ -149,7 +167,9 @@ GET /api/controls/1?with=standard,implementations
 - `DELETE /api/standards/{id}` - Delete a standard
 - `POST /api/standards/{id}/restore` - Restore a soft-deleted standard
 
-**Searchable Fields:** `code`, `title`, `description`
+**Searchable Fields:** `code`, `name`, `description`
+
+**Sortable Fields:** `id`, `code`, `name`, `status`, `created_at`, `updated_at`
 
 **Relations:** `controls`, `programs`
 
@@ -164,7 +184,9 @@ GET /api/controls/1?with=standard,implementations
 - `DELETE /api/controls/{id}` - Delete a control
 - `POST /api/controls/{id}/restore` - Restore a soft-deleted control
 
-**Searchable Fields:** `identifier`, `title`, `description`, `standard.code`, `standard.title`
+**Searchable Fields:** `code`, `title`, `description`, `standard.code`, `standard.name`
+
+**Sortable Fields:** `id`, `code`, `title`, `effectiveness`, `created_at`, `updated_at`
 
 **Relations:** `standard`, `implementations`, `controlOwner`
 
@@ -181,6 +203,8 @@ GET /api/controls/1?with=standard,implementations
 
 **Searchable Fields:** `title`, `details`, `notes`
 
+**Sortable Fields:** `id`, `title`, `status`, `effectiveness`, `created_at`, `updated_at`
+
 **Relations:** `controls`, `risks`, `assets`, `implementationOwner`
 
 ### Audits
@@ -191,12 +215,15 @@ GET /api/controls/1?with=standard,implementations
 - `POST /api/audits` - Create a new audit
 - `GET /api/audits/{id}` - Get a specific audit
 - `PUT /api/audits/{id}` - Update an audit
-- `DELETE /api/audits/{id}` - Delete an audit
-- `POST /api/audits/{id}/restore` - Restore a soft-deleted audit
+- `DELETE /api/audits/{id}` - Delete an audit permanently, with its items, data requests, responses and attachments
 
 **Searchable Fields:** `title`, `description`, `audit_type`
 
+**Sortable Fields:** `id`, `title`, `audit_type`, `status`, `start_date`, `end_date`, `created_at`, `updated_at`
+
 **Relations:** `manager`, `standard`, `auditItems`
+
+`start_date` and `end_date` are required, and are returned as `YYYY-MM-DD`. The end date cannot be before the start date, also when an update sends only one of them.
 
 **Special Parameters:**
 - `with_details=true` - Load all related audit items with full details
@@ -209,10 +236,20 @@ GET /api/controls/1?with=standard,implementations
 - `POST /api/audit-items` - Create a new audit item
 - `GET /api/audit-items/{id}` - Get a specific audit item
 - `PUT /api/audit-items/{id}` - Update an audit item
-- `DELETE /api/audit-items/{id}` - Delete an audit item
-- `POST /api/audit-items/{id}/restore` - Restore a soft-deleted audit item
+- `DELETE /api/audit-items/{id}` - Delete an audit item permanently, with the data requests that name it in `audit_item_id`, their responses and attachments
 
-**Searchable Fields:** `notes`
+**Searchable Fields:** `auditor_notes`
+
+**Sortable Fields:** `id`, `status`, `effectiveness`, `created_at`, `updated_at`
+
+**Writable Fields:** `audit_id`, `auditable_type`, `auditable_id`, `user_id`, `status`, `effectiveness`, `applicability`, `auditor_notes`
+
+- `audit_id`, `auditable_type` and `auditable_id` are required to create an item. `auditable_type` is `App\Models\Control` or `App\Models\Implementation`.
+- `status`: `Not Started`, `In Progress`, `Completed` or `Unknown`. The default is `Not Started`.
+- `effectiveness`: `Effective`, `Partially Effective`, `Not Effective` or `Not Assessed`. The default is `Not Assessed`.
+- `applicability`: `Applicable`, `Not Applicable`, `Partially Applicable` or `Unknown`. The default is `Unknown`.
+
+Besides the permission, creating, changing or deleting an item takes a place on the audit team: the manager or a member of the audit. Moving an item to another audit takes a place on both teams.
 
 **Relations:** `audit`, `auditable`, `dataRequests`
 
@@ -224,10 +261,11 @@ GET /api/controls/1?with=standard,implementations
 - `POST /api/programs` - Create a new program
 - `GET /api/programs/{id}` - Get a specific program
 - `PUT /api/programs/{id}` - Update a program
-- `DELETE /api/programs/{id}` - Delete a program
-- `POST /api/programs/{id}/restore` - Restore a soft-deleted program
+- `DELETE /api/programs/{id}` - Delete a program permanently
 
 **Searchable Fields:** `name`, `description`
+
+**Sortable Fields:** `id`, `name`, `created_at`, `updated_at`
 
 **Relations:** `programManager`, `standards`, `controls`
 
@@ -239,12 +277,13 @@ GET /api/controls/1?with=standard,implementations
 - `POST /api/risks` - Create a new risk
 - `GET /api/risks/{id}` - Get a specific risk
 - `PUT /api/risks/{id}` - Update a risk
-- `DELETE /api/risks/{id}` - Delete a risk
-- `POST /api/risks/{id}/restore` - Restore a soft-deleted risk
+- `DELETE /api/risks/{id}` - Delete a risk permanently
 
-**Searchable Fields:** `title`, `description`, `mitigation`
+**Searchable Fields:** `code`, `name`, `description`
 
-**Relations:** `riskOwner`, `implementations`
+**Sortable Fields:** `id`, `code`, `name`, `status`, `inherent_likelihood`, `inherent_impact`, `inherent_risk`, `residual_likelihood`, `residual_impact`, `residual_risk`, `created_at`, `updated_at`
+
+**Relations:** `implementations`
 
 ### Vendors
 
@@ -259,6 +298,8 @@ GET /api/controls/1?with=standard,implementations
 
 **Searchable Fields:** `name`, `description`, `contact_name`, `contact_email`
 
+**Sortable Fields:** `id`, `name`, `risk_rating`, `risk_score`, `created_at`, `updated_at`
+
 ### Applications
 
 **Base URL:** `/api/applications`
@@ -272,7 +313,9 @@ GET /api/controls/1?with=standard,implementations
 
 **Searchable Fields:** `name`, `description`, `vendor.name`
 
-**Relations:** `vendor`, `applicationOwner`
+**Sortable Fields:** `id`, `name`, `created_at`, `updated_at`
+
+**Relations:** `vendor`, `owner`
 
 ### Assets
 
@@ -285,9 +328,11 @@ GET /api/controls/1?with=standard,implementations
 - `DELETE /api/assets/{id}` - Delete an asset
 - `POST /api/assets/{id}/restore` - Restore a soft-deleted asset
 
-**Searchable Fields:** `name`, `description`, `asset_tag`
+**Searchable Fields:** `name`, `asset_tag`, `serial_number`, `notes`
 
-**Relations:** `assetOwner`, `implementations`
+**Sortable Fields:** `id`, `name`, `asset_type_id`, `created_at`, `updated_at`
+
+**Relations:** `assignedToUser`, `implementations`
 
 ### Data Requests
 
@@ -297,11 +342,27 @@ GET /api/controls/1?with=standard,implementations
 - `POST /api/data-requests` - Create a new data request
 - `GET /api/data-requests/{id}` - Get a specific data request
 - `PUT /api/data-requests/{id}` - Update a data request
-- `DELETE /api/data-requests/{id}` - Delete a data request
+- `DELETE /api/data-requests/{id}` - Delete a data request permanently, with its responses and attachments
 
-**Searchable Fields:** `request_text`
+**Searchable Fields:** `details`, `code`
+
+**Sortable Fields:** `id`, `code`, `status`, `created_at`, `updated_at`
+
+**Writable Fields:**
+- `audit_id` - required, unless `audit_item_id` is given
+- `audit_item_id` - optional, an item of the same audit
+- `assigned_to_id` - required, an active user
+- `details` - required
+- `code` - optional, `Request-{id}` by default
+- `status` - `Pending` (default), `Responded`, `Accepted` or `Rejected`
+
+`created_by_id` is always the caller. Creating, updating or deleting a request takes the permission and a place on the audit team (the audit's manager or a member). A request can only be moved to an audit where the caller is on the team too.
+
+Creating a request does not ask anyone for a response. Create a data request response for that.
 
 **Relations:** `audit`, `auditItem`, `responses`
+
+`auditItems` lists every audit item the request is linked to and is only returned when named in `with`.
 
 ### Data Request Responses
 
@@ -311,9 +372,19 @@ GET /api/controls/1?with=standard,implementations
 - `POST /api/data-request-responses` - Create a new data request response
 - `GET /api/data-request-responses/{id}` - Get a specific data request response
 - `PUT /api/data-request-responses/{id}` - Update a data request response
-- `DELETE /api/data-request-responses/{id}` - Delete a data request response
+- `DELETE /api/data-request-responses/{id}` - Delete a data request response permanently, with its attachments
 
-**Searchable Fields:** `response_text`
+**Searchable Fields:** `response`
+
+**Sortable Fields:** `id`, `status`, `due_at`, `created_at`, `updated_at`
+
+**Writable Fields:** `data_request_id` (on creation only), `requestee_id` (an active user), `response`, `status`, `due_at`
+
+Creating a response takes the right to update the data request. Who may change a response:
+- The requestee changes `response`, and sets `status` to `Pending` or `Responded`.
+- A reviewer, who may update the data request, changes `status`, `due_at` and `requestee_id`, but not the `response` of someone else. A new requestee sets the status to `Pending`, unless the call names another one.
+
+An acceptance is for what was accepted. When the text, an attachment or a linked policy of an `Accepted` response changes, its status becomes `Responded`, even if the call says `Accepted`.
 
 **Relations:** `dataRequest`, `requestee`
 
@@ -325,9 +396,20 @@ GET /api/controls/1?with=standard,implementations
 - `POST /api/file-attachments` - Create a new file attachment
 - `GET /api/file-attachments/{id}` - Get a specific file attachment
 - `PUT /api/file-attachments/{id}` - Update a file attachment
-- `DELETE /api/file-attachments/{id}` - Delete a file attachment
+- `DELETE /api/file-attachments/{id}` - Delete a file attachment and its file permanently
 
-**Searchable Fields:** `filename`, `original_filename`
+**Searchable Fields:** `file_name`, `description`
+
+**Sortable Fields:** `id`, `file_name`, `created_at`, `updated_at`
+
+**Writable Fields:**
+- `file` - required, the upload itself, at most 10 MB
+- `description` - required, at most 1024 characters
+- `data_request_response_id` or `audit_id` - exactly one of them
+
+Create an attachment with a `multipart/form-data` request. The server sets `file_path`, `file_name`, `file_size` and `uploaded_by`, and refuses a request that contains them. Only `description` can be changed later.
+
+Besides the permission to create attachments, a file for a response takes the right to answer or review that response, and a file for an audit takes a place on its team. Changing the attachments of an accepted response takes the acceptance back.
 
 ## Response Formats
 
@@ -442,18 +524,16 @@ curl -X GET "https://your-domain.com/api/controls?search=encryption&per_page=10&
   -H "Accept: application/json"
 ```
 
-### Create a New Standard
+### Create a New Asset
 
 ```bash
-curl -X POST "https://your-domain.com/api/standards" \
+curl -X POST "https://your-domain.com/api/assets" \
   -H "Authorization: Bearer YOUR_TOKEN" \
   -H "Accept: application/json" \
   -H "Content-Type: application/json" \
   -d '{
-    "code": "NIST-800-53",
-    "title": "NIST Special Publication 800-53",
-    "description": "Security and Privacy Controls",
-    "status": "active"
+    "name": "Finance laptop",
+    "asset_tag": "LT-0042"
   }'
 ```
 
@@ -473,8 +553,8 @@ curl -X PUT "https://your-domain.com/api/implementations/5" \
   -H "Accept: application/json" \
   -H "Content-Type: application/json" \
   -d '{
-    "status": "implemented",
-    "effectiveness": "effective"
+    "status": "Implemented",
+    "effectiveness": "Effective"
   }'
 ```
 
@@ -492,6 +572,17 @@ curl -X DELETE "https://your-domain.com/api/risks/3" \
 curl -X POST "https://your-domain.com/api/controls/7/restore" \
   -H "Authorization: Bearer YOUR_TOKEN" \
   -H "Accept: application/json"
+```
+
+### Attach a File to a Data Request Response
+
+```bash
+curl -X POST "https://your-domain.com/api/file-attachments" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Accept: application/json" \
+  -F "file=@firewall-rules.pdf" \
+  -F "description=Firewall rules, exported today" \
+  -F "data_request_response_id=12"
 ```
 
 ## Security Best Practices

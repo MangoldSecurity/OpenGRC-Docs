@@ -237,7 +237,7 @@ Requires the **Import Data** permission to access the Import Data page.
 
 1. **Start with the template** - Download and use the CSV template to ensure correct column names
 2. **Test with small batches** - Import a few rows first to verify mapping and validation
-3. **Include IDs for updates** - Always include the `id` column when updating existing records
+3. **Include IDs for updates** - Always include the `id` column when updating existing records. Rows that share a code are only kept apart when each has its own `id`; without one, the later row is refused
 4. **Validate enum values** - Check the template's description row for valid enum options
 5. **Use consistent date formats** - Stick to `YYYY-MM-DD` format for all date fields
 6. **Back up before bulk imports** - Export existing data before large import operations

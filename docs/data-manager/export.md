@@ -95,7 +95,12 @@ Export specific entities to provide evidence during external audits.
 
 ## Permissions
 
-Requires the **Export Data** permission to access the Export Data page.
+You need all of these:
+
+- **Export Data**, to open the Export Data page
+- The **List** and **Read** permissions for the kind of record you export, for example **List Assets** and **Read Assets**
+
+The page only offers the kinds of records you can export, and a relationship column only when you may list the related records. Checklists are stored with surveys, so a survey export leaves them out unless you may also list and read checklists. The access token of a survey is never exported.
 
 ## Best Practices
 

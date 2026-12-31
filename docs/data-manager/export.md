@@ -71,9 +71,15 @@ The exported CSV file:
 
 Enumeration fields export their stored values (not display labels). For example, an Implementation status might export as `Implemented` rather than a formatted label.
 
+### Text That Looks Like a Formula
+
+Text that starts with `=`, `+`, `-`, `@`, a tab or a carriage return gets an apostrophe in front of it, so a spreadsheet does not run it as a formula. Signed numbers such as `-5` stay as they are. The [Import Data page](import.md) removes the apostrophe again.
+
+The export buttons on tables add the apostrophe too, in CSV and Excel files.
+
 ### Relationship Data
 
-Many-to-many relationships export as comma-separated ID lists. To import this data back, use the same format.
+Many-to-many relationships export as comma-separated ID lists. The Import Data page ignores these columns, so an import does not restore the links.
 
 ## Use Cases
 

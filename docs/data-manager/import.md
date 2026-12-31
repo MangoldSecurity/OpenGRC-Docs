@@ -142,6 +142,7 @@ Common error causes:
 - Invalid enum values
 - Foreign key references to non-existent records
 - Data type mismatches
+- You are not allowed to add or change the record
 
 ## Upsert Behavior
 
@@ -166,6 +167,15 @@ If `id` is not provided, the system attempts to match records by:
 3. `name` field (as fallback)
 
 If a match is found, the record is updated; otherwise, a new record is created.
+
+### What an Import Cannot Change
+
+- **The status or manager of an existing audit.** Start, complete or hand over the audit in OpenGRC itself. A new audit can be imported with any status.
+- **The record that something belongs to**, such as the audit of an audit item, or the vendor or respondent of a survey.
+- **The questions of a checklist template** once checklists have been created from it.
+- **The kind of a survey.** A checklist needs a checklist template, and any other survey needs a survey template.
+
+A row that tries this is reported as an error. Rows that keep the current values are fine, so you can import an export again.
 
 ## Data Validation
 
@@ -203,13 +213,17 @@ Expected format: `YYYY-MM-DD HH:MM:SS` (e.g., `2024-03-15 14:30:00`)
 
 Foreign key fields require the numeric ID of the related record. Use the Export feature to discover existing IDs.
 
+### Text That Looks Like a Formula
+
+An export puts an apostrophe in front of text that a spreadsheet would run as a formula. The import takes that apostrophe off again when `=`, `+`, `-`, `@`, a tab or a carriage return follows it. An apostrophe in front of a signed number, such as `'-5`, stays.
+
 ## Transaction Safety
 
 Imports use database transactions for safety:
 
-- All changes are atomic (all succeed or all fail)
-- If more than 10% of rows have errors, the entire import is rolled back
-- No partial imports occur on transaction failure
+- A row with an error is skipped, and the other rows are saved
+- If more than 10% of the rows have errors, nothing is saved
+- If the import stops because of an unexpected error, nothing is saved
 
 ## Use Cases
 
@@ -231,7 +245,19 @@ Import custom security frameworks with Standards and Controls from structured CS
 
 ## Permissions
 
-Requires the **Import Data** permission to access the Import Data page.
+You need both of these:
+
+- **Import Data**, to open the Import Data page
+- The permission to **create** or **update** the kind of record you import, for example **Create Assets** or **Update Assets**. New rows take the create permission, and rows that change a record take the update permission.
+
+The page only offers the kinds of records you may add or change. Some follow the record they belong to:
+
+| Entity | What you need |
+|--------|---------------|
+| Survey Questions | The permission to update their template |
+| Policy Exceptions | The permission to update their policy |
+| Checklists, Checklist Templates | The checklist permissions. The survey permissions don't count for them |
+| Audit Items, Data Requests, File Attachments | The permission for the record and a place on the audit team |
 
 ## Best Practices
 
@@ -262,6 +288,10 @@ The value doesn't match any valid option. Check the template description row for
 ### "Import rolled back"
 
 Too many rows had errors (>10%). Review the error details, fix your CSV, and retry.
+
+### "This row could not be saved"
+
+The database refused the row. Check that every ID in it belongs to an existing record and that no text is too long. An administrator can find the details in the application log.
 
 ### Foreign key errors
 

@@ -24,7 +24,9 @@ Upload a custom logo to display on generated PDF reports.
 - PNG
 - JPEG
 - GIF
-- SVG
+- WebP
+
+SVG files can't be uploaded. An SVG logo that was uploaded earlier stays in place.
 
 ### Recommended Specifications
 
